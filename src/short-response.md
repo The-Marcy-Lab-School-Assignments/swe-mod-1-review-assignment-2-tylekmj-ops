@@ -26,14 +26,16 @@ Part B: How would you modify the code so that reassigning `playlist2.songCount` 
 
 ### Response 1
 
-Your response...
+Part A: `15` gets logged. Objects are assigned by reference in JavaScript, so `playlist2 = playlist1` doesn't create a new object, it just points `playlist2` to the exact same object in memory that `playlist1` points to. Changing `playlist2.songCount` is really just changing that one shared object, so `playlist1` sees the update too.
+
+Part B: You'd need to create a new object instead of copying the reference, using something like the spread operator.
 
 **Corrected Code:**
 
 ```js
 // fix this!
 const playlist1 = { name: "My Favorites", songCount: 10 };
-const playlist2 = playlist1;
+const playlist2 = { ...playlist1 };
 playlist2.songCount = 15;
 console.log(playlist1.songCount);
 ```
@@ -60,7 +62,10 @@ For each task below, identify which array method (forEach, filter, map, find, or
 
 ### Response 2
 
-Your response...
+1. `filter`
+2. `find`
+3. `reduce`
+4. `map`
 
 ---
 
@@ -82,7 +87,14 @@ console.log(upperCaseLetters);
 
 ### Response 3
 
-Your response...
+The error happens because `letters.map(capitalize())` immediately calls `capitalize()` with no arguments and passes its return value into `.map()`, instead of passing the `capitalize` function itself for `.map()` to call on each element. Since `capitalize()` runs with no argument, `str` is `undefined` inside it, so `str.toUpperCase()` throws. The fix is to pass the function reference without calling it:
+
+```js
+const upperCaseLetters = letters.map(capitalize);
+```
+
+To avoid this in the future, remember that array methods like `.map()` expect a function to call for you, not the result of calling a function yourself, so you should only add `()` after a callback name if you're intentionally invoking it before passing it in.
+
 
 ---
 
@@ -111,4 +123,8 @@ const grandTotal = orders.reduce((sum, order) => {
 
 ### Response 4
 
-Your response...
+Part A: `grandTotal` will equal `135`.
+
+Part B: The `0` is the initial value for `sum` on the very first iteration. It's important because without it, `reduce` would default to using the first element of the array as the starting value instead, which works fine when you're summing numbers directly but breaks here since the first element is an object, not a number, so `sum` would start out as `{ id: 1, total: 45 }` instead of `0`.
+
+Part C: In the first iteration, `sum` is `0` (the initial value), `order` is `{ id: 1, total: 45 }` (the first element), and the callback returns `0 + 45`, which is `45`, becoming the `sum` for the next iteration.
